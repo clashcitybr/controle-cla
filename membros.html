@@ -7,6 +7,18 @@
     <link rel="shortcut icon" href="img/Perfil_COC-removebg-preview.png" type="image/x-icon">
     <title>Clash City BR - Membros do Clã</title>
     <meta name="description" content="Lista de membros do clã Clash City BR — abra o perfil de qualquer jogador.">
+    <!-- Prévia do link (WhatsApp, Instagram, etc.) -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Clash City BR">
+    <meta property="og:locale" content="pt_BR">
+    <meta property="og:title" content="Clash City BR - Membros do Clã">
+    <meta property="og:description" content="Lista de membros do clã Clash City BR — abra o perfil de qualquer jogador.">
+    <meta property="og:url" content="https://clashcitybr.github.io/controle-cla/membros.html">
+    <meta property="og:image" content="https://clashcitybr.github.io/estilos/Imagens/Clashcity.png">
+    <meta property="og:image:width" content="400">
+    <meta property="og:image:height" content="400">
+    <meta property="og:image:alt" content="Escudo do clã Clash City BR">
+    <meta name="twitter:card" content="summary">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;600;800&display=swap" rel="stylesheet">
@@ -346,10 +358,10 @@
             <div class="filtros-extras filtros-membros" style="justify-content:flex-start;">
                 <input type="text" id="inputBusca" placeholder="Buscar jogador em todos os clãs..." oninput="renderizarMembros()"
                     style="max-width:none; flex:1;">
-                <select id="filtroCV" onchange="renderizarMembros()">
+                <select id="filtroCV" aria-label="Filtrar por Centro de Vila" onchange="renderizarMembros()">
                     <option value="todos">Todos os CVs</option>
                 </select>
-                <select id="ordenarMembros" onchange="renderizarMembros()">
+                <select id="ordenarMembros" aria-label="Ordenar membros" onchange="renderizarMembros()">
                     <option value="cargo">Ordenar: Cargo</option>
                     <option value="cv">Ordenar: Centro de Vila</option>
                     <option value="doacoes">Ordenar: Doações</option>
