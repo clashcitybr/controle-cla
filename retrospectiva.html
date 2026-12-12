@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="shortcut icon" href="img/Perfil_COC-removebg-preview.png" type="image/x-icon">
+    <title>Clash City BR - Retrospectiva do mês</title>
+    <meta name="description" content="Pódio, quem mais fez 3 estrelas, a Muralha e a melhor sequência do mês no Clash City BR.">
+    <!-- Prévia do link (WhatsApp, Instagram, etc.) -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Clash City BR">
+    <meta property="og:locale" content="pt_BR">
+    <meta property="og:title" content="Retrospectiva do mês · Clash City BR">
+    <meta property="og:description" content="Pódio, quem mais fez 3 estrelas, a Muralha e a melhor sequência do mês.">
+    <meta property="og:url" content="https://clashcitybr.github.io/controle-cla/retrospectiva.html">
+    <meta property="og:image" content="https://clashcitybr.github.io/controle-cla/img/retrospectiva-og.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Retrospectiva do mês do Clash City BR">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <script src="icones.js"></script>
+    <script src="config.js"></script>
+    <script src="conexao.js"></script>
+    <style>
+        .retro {
+            max-width: 720px;
+            margin: 0 auto;
+            padding: 0 16px 40px;
+            position: relative;
+            z-index: 10;
+        }
+        .retro-mes {
+            display: flex;
+            margin-top: 22px;
+            justify-content: center;
+            margin-bottom: 22px;
+        }
+        .retro-mes select {
+            padding: 9px 18px;
+            border-radius: 10px;
+            border: none;
+            background: #1a1a2e;
+            color: #fff;
+            font-family: Lexend, sans-serif;
+            font-size: 0.95rem;
+            cursor: pointer;
+        }
+
+        /* ---- Pódio ---- */
+        .podio {
+            background: var(--especial-fundo, #1a0b3d);
+            border: 1.5px solid rgba(249, 210, 70, 0.8);
+            border-radius: 18px;
+            padding: 26px 14px 0;
+            display: grid;
+            grid-template-columns: 1fr 1.15fr 1fr;
+            align-items: end;
+            gap: 10px;
+            color: #fff;
+            overflow: hidden;
+            box-shadow: var(--especial-sombra);
+        }
+        .degrau { text-align: center; min-width: 0; }
+        .degrau .nome {
+            font-weight: 800;
+            font-size: 1rem;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            margin: 8px 0 2px;
+        }
+        .degrau .info { font-size: 0.74rem; opacity: 0.75; margin-bottom: 10px; }
+        .degrau .bloco {
+            border-radius: 10px 10px 0 0;
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            padding-top: 10px;
+            font-weight: 800;
+            font-size: 1.6rem;
+            color: #11032c;
+        }
+        .degrau-1 .bloco { height: 110px; background: #f9d246; }
+        .degrau-2 .bloco { height: 80px; background: #cfd5de; }
+        .degrau-3 .bloco { height: 60px; background: #dc9a63; }
+        .degrau-1 .nome { font-size: 1.15rem; color: #f9d246; }
+        .degrau .coroa { color: #f9d246; font-size: 1.5rem; }
+
+        /* ---- Destaques ---- */
+        .destaques {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-top: 16px;
+        }
+        .destaque {
+            background: var(--light, #fff);
+            border: 1px solid var(--borda);
+            border-radius: var(--raio-cartao, 14px);
+            padding: 16px 14px;
+            box-shadow: var(--sombra-sm);
+            border-top: 3px solid var(--cor-destaque);
+            min-width: 0;
+        }
+        .destaque h3 {
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--texto-suave);
+            margin: 0 0 8px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .destaque h3 svg { color: var(--cor-destaque); }
+        .destaque .quem {
+            font-weight: 800;
+            font-size: 1.05rem;
+            color: var(--dark);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .destaque .quanto { font-size: 0.82rem; color: var(--texto-suave); margin-top: 2px; }
+        .destaque .outros { font-size: 0.75rem; color: var(--texto-suave); margin-top: 8px; line-height: 1.5; }
+        .destaque.vazio .quem { color: var(--texto-suave); font-weight: 600; font-size: 0.9rem; }
+
+        .numeros-mes {
+            text-align: center;
+            margin: 18px 0 6px;
+            color: var(--texto-suave);
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+        .numeros-mes strong { color: var(--dark); }
+
+        .acoes-retro {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 18px;
+        }
+        .acoes-retro button {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 11px 20px;
+            border-radius: 999px;
+            border: 2px solid var(--dark);
+            font-family: inherit;
+            font-weight: 700;
+            font-size: 0.9rem;
+            cursor: pointer;
+            background: var(--dark);
+            color: #fff;
+        }
+        .acoes-retro button.sec { background: transparent; color: var(--dark); }
+        .acoes-retro button:disabled { opacity: 0.5; cursor: wait; }
+
+        .retro-aviso { text-align: center; color: var(--texto-suave); padding: 50px 10px; }
+
+        @media (max-width: 640px) {
+            .destaques { grid-template-columns: 1fr; }
+            .podio { padding: 20px 8px 0; gap: 6px; }
+            .degrau .nome { font-size: 0.85rem; }
+            .degrau-1 .nome { font-size: 0.98rem; }
+            .degrau .info { font-size: 0.66rem; }
+        }
+    </style>
+    <link rel="stylesheet" href="tema.css?v=1">
+    <script src="uso.js" defer></script>
+</head>
+
+<body>
+
+    <nav>
+        <a href="https://clashcitybr.github.io">Home</a>
+        <a href="https://clashcitybr.github.io/liga">Liga</a>
+        <a href="https://clashcitybr.github.io/controle-cla/"><span class="nav-longo">Desempenho</span><span class="nav-curto">Ranking</span></a>
+        <a href="https://clashcitybr.github.io/controle-cla/membros.html">Membros</a>
+        <a href="https://clashcitybr.github.io/controle-cla/capital.html">Capital</a>
+        <a href="https://clashcitybr.github.io/controle-cla/ataques.html">Ataques</a>
+        <a href="https://clashcitybr.github.io/controle-cla/historico.html" class="ativo" aria-current="page">Histórico</a>
+    </nav>
+    <script src="menu.js"></script>
+
+    <header>
+        <h1>Retrospectiva</h1>
+        <p style="color: var(--primary); font-weight: 600;" id="subtitulo">&nbsp;</p>
+    </header>
+
+    <section class="retro">
+        <div class="retro-mes"><select id="seletorMes" aria-label="Escolher mês" onchange="trocarMes(this.value)"></select></div>
+        <div id="conteudo"><p class="retro-aviso">Carregando...</p></div>
+    </section>
+
+    <footer>
+        <p>© <span id="ano-atual">2026</span> Clash City BR - Sistema de Gestão de Guerra</p>
+    </footer>
+    <script>document.getElementById('ano-atual').textContent = new Date().getFullYear();</script>
+
+    <script>
+        const FETCH_OPTS = { headers: { 'ngrok-skip-browser-warning': 'true' } };
+        const MESES = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
+            'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
+        let atual = null;   // retrospectiva na tela
+
+        function esc(txt) {
+            return String(txt ?? '').replace(/[&<>"']/g, c => (
+                { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        }
+        const nomeMes = mes => { const [a, m] = String(mes).replace(/^.*?(\d{4}-\d{2})$/, '$1').split('-'); return `${MESES[+m - 1]} ${a}`; };
+        const dec = n => Number(n || 0).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+        const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
+
+        async function inicializar() {
+            const pedido = new URLSearchParams(location.search).get('mes');
+            // Lista de meses fechados para o seletor (não impede a página se falhar)
+            try {
+                const r = await fetch(`${BACKEND_URL}/historico`, FETCH_OPTS);
+                const lista = (await r.json()).map(t => t.mes).filter(m => /^\d{4}-\d{2}$/.test(m));
+                document.getElementById('seletorMes').innerHTML = lista.map(m => `<option value="${m}">${nomeMes(m)}</option>`).join('');
+                if (!lista.length) document.querySelector('.retro-mes').style.display = 'none';
+            } catch (e) {
+                document.querySelector('.retro-mes').style.display = 'none';
+            }
+            carregar(pedido);
+        }
+
+        function trocarMes(mes) {
+            history.replaceState(null, '', `?mes=${encodeURIComponent(mes)}`);
+            carregar(mes);
+        }
+
+        async function carregar(mes) {
+            const box = document.getElementById('conteudo');
+            box.innerHTML = '<p class="retro-aviso">Carregando...</p>';
+            try {
+                const url = mes ? `${BACKEND_URL}/retrospectiva/${encodeURIComponent(mes)}` : `${BACKEND_URL}/retrospectiva`;
+                const r = await fetch(url, FETCH_OPTS);
+                if (r.status === 404) {
+                    box.innerHTML = `<p class="retro-aviso">${mes ? 'Esse mês ainda não foi fechado.' : 'Nenhum mês fechado ainda.'}<br>A retrospectiva sai quando o mês acaba.</p>`;
+                    return;
+                }
+                if (!r.ok) throw new Error(`HTTP ${r.status}`);
+                atual = await r.json();
+                render(atual);
+            } catch (e) {
+                console.error('Retrospectiva indisponível:', e.message);
+                box.innerHTML = '<p class="retro-aviso">Não foi possível carregar a retrospectiva agora. Tenta de novo em instantes.</p>';
+            }
+        }
+
+        function render(d) {
+            document.getElementById('subtitulo').textContent = nomeMes(d.mes);
+            document.title = `Retrospectiva de ${nomeMes(d.mes)} - Clash City BR`;
+            const sel = document.getElementById('seletorMes');
+            if ([...sel.options].some(o => o.value === d.mes)) sel.value = d.mes;
+
+            // Pódio na ordem 2º, 1º, 3º
+            const p = d.podio;
+            const degrau = (j, n) => j ? `
+                <div class="degrau degrau-${n}">
+                    ${n === 1 ? `<div class="coroa">${ic('coroa')}</div>` : ''}
+                    <div class="nome" title="${esc(j.nome)}">${esc(j.nome)}</div>
+                    <div class="info">${plural(j.guerras, 'guerra', 'guerras')} · ${ic('estrela')} ${dec(j.mediaEstrelas)}</div>
+                    <div class="bloco">${n}</div>
+                </div>` : '<div></div>';
+            const podio = `<div class="podio">${degrau(p[1], 2)}${degrau(p[0], 1)}${degrau(p[2], 3)}</div>`;
+
+            const t = d.triplas, m = d.muralha, s = d.sequencia;
+            const cartao = (cor, icone, titulo, quem, quanto, outros = '') => `
+                <div class="destaque${quem ? '' : ' vazio'}" style="--cor-destaque:${cor}">
+                    <h3>${ic(icone)} ${titulo}</h3>
+                    <div class="quem">${quem ? esc(quem) : 'Ninguém este mês'}</div>
+                    ${quanto ? `<div class="quanto">${quanto}</div>` : ''}
+                    ${outros}
+                </div>`;
+            const destaques = `<div class="destaques">
+                ${cartao('#f9d246', 'estrela', 'Mais 3 estrelas', t[0]?.nome,
+                    t[0] && `${plural(t[0].triplas, 'ataque', 'ataques')} com 3★ (${t[0].taxa}%)`,
+                    t.length > 1 ? `<div class="outros">${t.slice(1).map((j, i) => `${i + 2}º ${esc(j.nome)} · ${j.triplas}`).join('<br>')}</div>` : '')}
+                ${cartao('#60a5fa', 'escudo', 'Muralha do mês', m?.nome,
+                    m && `segurou ${plural(m.seguradas, 'ataque', 'ataques')}${m.perfeitas ? ` · ${m.perfeitas} sem tomar estrela` : ''}`)}
+                ${cartao('#f97316', 'fogo', 'Melhor sequência', s?.nome,
+                    s && `${s.seguidos} ataques seguidos com 3★${s.empatados ? ` (empatado com mais ${s.empatados})` : ''}`)}
+            </div>`;
+
+            const n = d.numeros, partes = [];
+            if (n.guerras) partes.push(`<strong>${n.guerras}</strong> ${n.guerras === 1 ? 'guerra' : 'guerras'}`);
+            if (n.vitorias != null && n.guerras) partes.push(`<strong>${n.vitorias}</strong> ${n.vitorias === 1 ? 'vitória' : 'vitórias'}`);
+            if (n.ataques) partes.push(`<strong>${n.ataques}</strong> ataques`);
+            if (n.taxaTriplas != null) partes.push(`<strong>${n.taxaTriplas}%</strong> de 3★`);
+            const numeros = partes.length ? `<p class="numeros-mes">${partes.join(' · ')}</p>` : '';
+
+            const podeCompartilhar = !!(navigator.canShare && navigator.canShare({ files: [new File([''], 'a.png', { type: 'image/png' })] }));
+            const acoes = `<div class="acoes-retro">
+                ${podeCompartilhar ? `<button type="button" id="btnCompartilhar" onclick="compartilhar()">${ic('compartilhar')} Compartilhar imagem</button>` : ''}
+                <button type="button" id="btnBaixar" class="${podeCompartilhar ? 'sec' : ''}" onclick="baixar()">${ic('salvar')} Baixar imagem</button>
+            </div>`;
+
+            document.getElementById('conteudo').innerHTML = podio + destaques + numeros + acoes;
+        }
+
+        // ============================================================
+        // IMAGEM PARA WHATSAPP / INSTAGRAM (1080x1350, retrato do feed)
+        // Desenhada no aparelho, com os dados do mês na tela.
+        // ============================================================
+        async function gerarImagem(d) {
+            try { await Promise.all(['800 60px Lexend', '600 30px Lexend', '400 28px Lexend'].map(f => document.fonts.load(f))); } catch (e) { }
+            const W = 1080, H = 1350;
+            const c = document.createElement('canvas');
+            c.width = W; c.height = H;
+            const g = c.getContext('2d');
+            const fonte = (peso, tam) => `${peso} ${tam}px Lexend, Arial, sans-serif`;
+            const cortar = (txt, max) => {
+                txt = String(txt || '');
+                if (g.measureText(txt).width <= max) return txt;
+                while (txt.length > 1 && g.measureText(txt + '…').width > max) txt = txt.slice(0, -1);
+                return txt + '…';
+            };
+            const texto = (txt, x, y, { peso = 600, tam = 30, cor = '#fff', alinha = 'center', max = 900 } = {}) => {
+                g.font = fonte(peso, tam); g.fillStyle = cor; g.textAlign = alinha;
+                g.fillText(cortar(txt, max), x, y);
+            };
+            const caixa = (x, y, w, h, r, cor) => {
+                g.beginPath(); g.roundRect(x, y, w, h, r); g.fillStyle = cor; g.fill();
+            };
+
+            // Fundo roxo do site
+            const fundo = g.createLinearGradient(0, 0, W * 0.6, H);
+            fundo.addColorStop(0, '#2b1560'); fundo.addColorStop(0.55, '#170838'); fundo.addColorStop(1, '#11032c');
+            g.fillStyle = fundo; g.fillRect(0, 0, W, H);
+            g.fillStyle = '#f9d246'; g.fillRect(W * 0.2, 0, W * 0.6, 8);
+
+            // Escudo + título
+            try {
+                const img = new Image();
+                img.src = 'img/Perfil_COC-removebg-preview.png';
+                await img.decode();
+                g.drawImage(img, W / 2 - 55, 50, 110, 110);
+            } catch (e) { }
+            texto('CLASH CITY BR', W / 2, 205, { peso: 600, tam: 30, cor: 'rgba(255,255,255,0.7)' });
+            texto('Retrospectiva', W / 2, 280, { peso: 800, tam: 76 });
+            texto(nomeMes(d.mes), W / 2, 340, { peso: 600, tam: 40, cor: '#f9d246' });
+
+            // Pódio
+            const base = 720, larg = 280, gap = 24, x1 = W / 2 - larg / 2;
+            const lugares = [
+                { j: d.podio[1], n: 2, x: x1 - larg - gap, h: 150, cor: '#cfd5de' },
+                { j: d.podio[0], n: 1, x: x1, h: 220, cor: '#f9d246' },
+                { j: d.podio[2], n: 3, x: x1 + larg + gap, h: 110, cor: '#dc9a63' }
+            ];
+            for (const l of lugares) {
+                if (!l.j) continue;
+                const cx = l.x + larg / 2;
+                caixa(l.x, base - l.h, larg, l.h + 40, 18, l.cor);
+                texto(String(l.n), cx, base - l.h + 78, { peso: 800, tam: 72, cor: '#11032c' });
+                texto(l.j.nome, cx, base - l.h - 62, { peso: 800, tam: l.n === 1 ? 40 : 34, cor: l.n === 1 ? '#f9d246' : '#fff', max: larg + 10 });
+                texto(`${l.j.guerras} guerras · ★ ${dec(l.j.mediaEstrelas)}`, cx, base - l.h - 22, { peso: 400, tam: 24, cor: 'rgba(255,255,255,0.75)', max: larg + 10 });
+            }
+            g.fillStyle = 'rgba(255,255,255,0.12)'; g.fillRect(60, base + 40, W - 120, 2);
+
+            // Destaques
+            const linhas = [
+                { cor: '#f9d246', titulo: 'MAIS 3 ESTRELAS', quem: d.triplas[0]?.nome, quanto: d.triplas[0] && `${d.triplas[0].triplas} ataques com 3★` },
+                { cor: '#60a5fa', titulo: 'MURALHA DO MÊS', quem: d.muralha?.nome, quanto: d.muralha && `segurou ${d.muralha.seguradas} ${d.muralha.seguradas === 1 ? 'ataque' : 'ataques'}` },
+                { cor: '#f97316', titulo: 'MELHOR SEQUÊNCIA', quem: d.sequencia?.nome, quanto: d.sequencia && `${d.sequencia.seguidos} seguidos com 3★` }
+            ].filter(l => l.quem);
+            let y = base + 80;
+            for (const l of linhas) {
+                caixa(60, y, W - 120, 110, 18, 'rgba(255,255,255,0.07)');
+                g.fillStyle = l.cor; g.fillRect(60, y + 18, 6, 74);
+                texto(l.titulo, 95, y + 44, { peso: 600, tam: 22, cor: l.cor, alinha: 'left' });
+                texto(l.quem, 95, y + 86, { peso: 800, tam: 34, alinha: 'left', max: 520 });
+                texto(l.quanto, W - 95, y + 74, { peso: 400, tam: 26, cor: 'rgba(255,255,255,0.8)', alinha: 'right', max: 360 });
+                y += 126;
+            }
+
+            // Rodapé
+            const n = d.numeros, partes = [];
+            if (n.guerras) partes.push(`${n.guerras} guerras`);
+            if (n.vitorias != null && n.guerras) partes.push(`${n.vitorias} vitórias`);
+            if (n.taxaTriplas != null) partes.push(`${n.taxaTriplas}% de 3★`);
+            if (partes.length) texto(partes.join('  ·  '), W / 2, H - 82, { peso: 600, tam: 28, cor: 'rgba(255,255,255,0.85)' });
+            texto('clashcitybr.github.io', W / 2, H - 38, { peso: 400, tam: 24, cor: 'rgba(255,255,255,0.5)' });
+
+            return new Promise(res => c.toBlob(res, 'image/png'));
+        }
+
+        const nomeArquivo = d => `retrospectiva-${String(d.mes).replace(/[^0-9-]/g, '')}.png`;
+
+        async function comBotao(id, acao) {
+            const b = document.getElementById(id);
+            if (b) b.disabled = true;
+            try { await acao(); } catch (e) { if (e.name !== 'AbortError') console.error(e); }
+            if (b) b.disabled = false;
+        }
+
+        function baixar() {
+            comBotao('btnBaixar', async () => {
+                const blob = await gerarImagem(atual);
+                const a = document.createElement('a');
+                a.href = URL.createObjectURL(blob);
+                a.download = nomeArquivo(atual);
+                a.click();
+                setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+            });
+        }
+
+        function compartilhar() {
+            comBotao('btnCompartilhar', async () => {
+                const blob = await gerarImagem(atual);
+                const arquivo = new File([blob], nomeArquivo(atual), { type: 'image/png' });
+                await navigator.share({
+                    files: [arquivo],
+                    title: `Retrospectiva de ${nomeMes(atual.mes)}`,
+                    text: `Retrospectiva de ${nomeMes(atual.mes)} do Clash City BR: ${location.origin}${location.pathname}?mes=${atual.mes}`
+                });
+            });
+        }
+
+        window.addEventListener('DOMContentLoaded', inicializar);
+    </script>
+</body>
+
+</html>

@@ -13,7 +13,7 @@
         else if (/\/controle-cla\/(index\.html)?$/.test(p)) pagina = 'ranking';
         else if (p.startsWith('/controle-cla/')) {
             const m = p.match(/\/controle-cla\/([a-z-]+)\.html$/);
-            if (m && ['membros', 'capital', 'ataques', 'historico', 'perfil', 'mapa', 'meu-painel'].includes(m[1])) pagina = m[1];
+            if (m && ['membros', 'capital', 'ataques', 'historico', 'perfil', 'mapa', 'meu-painel', 'retrospectiva'].includes(m[1])) pagina = m[1];
         } else if (p === '/' || p === '/index.html') pagina = 'home';
         if (!pagina) return;
 
