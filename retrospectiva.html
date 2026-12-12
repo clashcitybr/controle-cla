@@ -17,7 +17,7 @@
     <meta property="og:image" content="https://clashcitybr.github.io/controle-cla/img/retrospectiva-og.jpg">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="Retrospectiva do mês do Clash City BR">
+    <meta property="og:image:alt" content="Retrospectiva do mês do Clash City BR: pódio com 1º, 2º e 3º lugar">
     <meta name="twitter:card" content="summary_large_image">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -309,92 +309,85 @@
         }
 
         // ============================================================
-        // IMAGEM PARA WHATSAPP / INSTAGRAM (1080x1350, retrato do feed)
-        // Desenhada no aparelho, com os dados do mês na tela.
+        // IMAGEM PARA WHATSAPP / INSTAGRAM (1086x1448)
+        // Fundo: arte do clã sem os textos (img/retrospectiva-fundo.jpg).
+        // Os dados do mês são escritos por cima, aqui no aparelho.
+        // As posições abaixo batem com os espaços vazios da arte.
         // ============================================================
         async function gerarImagem(d) {
-            try { await Promise.all(['800 60px Lexend', '600 30px Lexend', '400 28px Lexend'].map(f => document.fonts.load(f))); } catch (e) { }
-            const W = 1080, H = 1350;
+            try { await Promise.all(['800 32px Lexend', '600 20px Lexend', '400 22px Lexend'].map(f => document.fonts.load(f))); } catch (e) { }
+            const fundo = new Image();
+            fundo.src = 'img/retrospectiva-fundo.jpg';
+            await fundo.decode();
+            const W = fundo.naturalWidth, H = fundo.naturalHeight;   // 1086 x 1448
             const c = document.createElement('canvas');
             c.width = W; c.height = H;
             const g = c.getContext('2d');
-            const fonte = (peso, tam) => `${peso} ${tam}px Lexend, Arial, sans-serif`;
+            g.drawImage(fundo, 0, 0);
+
             const cortar = (txt, max) => {
                 txt = String(txt || '');
                 if (g.measureText(txt).width <= max) return txt;
                 while (txt.length > 1 && g.measureText(txt + '…').width > max) txt = txt.slice(0, -1);
                 return txt + '…';
             };
-            const texto = (txt, x, y, { peso = 600, tam = 30, cor = '#fff', alinha = 'center', max = 900 } = {}) => {
-                g.font = fonte(peso, tam); g.fillStyle = cor; g.textAlign = alinha;
+            // Texto com sombra escura para ler bem em cima da arte
+            const texto = (txt, x, y, { peso = 800, tam = 30, cor = '#fff', alinha = 'center', max = 900, sombra = true } = {}) => {
+                g.font = `${peso} ${tam}px Lexend, Arial, sans-serif`;
+                g.textAlign = alinha;
+                g.textBaseline = 'alphabetic';
+                g.shadowColor = sombra ? 'rgba(0,0,0,0.85)' : 'transparent';
+                g.shadowBlur = sombra ? 8 : 0;
+                g.shadowOffsetY = sombra ? 2 : 0;
+                g.fillStyle = cor;
                 g.fillText(cortar(txt, max), x, y);
+                g.shadowColor = 'transparent'; g.shadowBlur = 0; g.shadowOffsetY = 0;
             };
-            const caixa = (x, y, w, h, r, cor) => {
-                g.beginPath(); g.roundRect(x, y, w, h, r); g.fillStyle = cor; g.fill();
-            };
+            const linhaJogador = j => `${j.guerras} ${j.guerras === 1 ? 'guerra' : 'guerras'} • ★ ${dec(j.mediaEstrelas)}`;
 
-            // Fundo roxo do site
-            const fundo = g.createLinearGradient(0, 0, W * 0.6, H);
-            fundo.addColorStop(0, '#2b1560'); fundo.addColorStop(0.55, '#170838'); fundo.addColorStop(1, '#11032c');
-            g.fillStyle = fundo; g.fillRect(0, 0, W, H);
-            g.fillStyle = '#f9d246'; g.fillRect(W * 0.2, 0, W * 0.6, 8);
+            // Mês, dentro da faixa dourada
+            texto(nomeMes(d.mes).toUpperCase(), W / 2, 347, { tam: 34, cor: '#241300', max: 390, sombra: false });
 
-            // Escudo + título
-            try {
-                const img = new Image();
-                img.src = 'img/Perfil_COC-removebg-preview.png';
-                await img.decode();
-                g.drawImage(img, W / 2 - 55, 50, 110, 110);
-            } catch (e) { }
-            texto('CLASH CITY BR', W / 2, 205, { peso: 600, tam: 30, cor: 'rgba(255,255,255,0.7)' });
-            texto('Retrospectiva', W / 2, 280, { peso: 800, tam: 76 });
-            texto(nomeMes(d.mes), W / 2, 340, { peso: 600, tam: 40, cor: '#f9d246' });
-
-            // Pódio
-            const base = 720, larg = 280, gap = 24, x1 = W / 2 - larg / 2;
+            // Pódio: nomes em cima de cada degrau
             const lugares = [
-                { j: d.podio[1], n: 2, x: x1 - larg - gap, h: 150, cor: '#cfd5de' },
-                { j: d.podio[0], n: 1, x: x1, h: 220, cor: '#f9d246' },
-                { j: d.podio[2], n: 3, x: x1 + larg + gap, h: 110, cor: '#dc9a63' }
+                { j: d.podio[0], x: 543, y: 440, tam: 32, max: 200 },
+                { j: d.podio[1], x: 236, y: 514, tam: 30, max: 260 },
+                { j: d.podio[2], x: 860, y: 519, tam: 30, max: 260 }
             ];
             for (const l of lugares) {
                 if (!l.j) continue;
-                const cx = l.x + larg / 2;
-                caixa(l.x, base - l.h, larg, l.h + 40, 18, l.cor);
-                texto(String(l.n), cx, base - l.h + 78, { peso: 800, tam: 72, cor: '#11032c' });
-                texto(l.j.nome, cx, base - l.h - 62, { peso: 800, tam: l.n === 1 ? 40 : 34, cor: l.n === 1 ? '#f9d246' : '#fff', max: larg + 10 });
-                texto(`${l.j.guerras} guerras · ★ ${dec(l.j.mediaEstrelas)}`, cx, base - l.h - 22, { peso: 400, tam: 24, cor: 'rgba(255,255,255,0.75)', max: larg + 10 });
-            }
-            g.fillStyle = 'rgba(255,255,255,0.12)'; g.fillRect(60, base + 40, W - 120, 2);
-
-            // Destaques
-            const linhas = [
-                { cor: '#f9d246', titulo: 'MAIS 3 ESTRELAS', quem: d.triplas[0]?.nome, quanto: d.triplas[0] && `${d.triplas[0].triplas} ataques com 3★` },
-                { cor: '#60a5fa', titulo: 'MURALHA DO MÊS', quem: d.muralha?.nome, quanto: d.muralha && `segurou ${d.muralha.seguradas} ${d.muralha.seguradas === 1 ? 'ataque' : 'ataques'}` },
-                { cor: '#f97316', titulo: 'MELHOR SEQUÊNCIA', quem: d.sequencia?.nome, quanto: d.sequencia && `${d.sequencia.seguidos} seguidos com 3★` }
-            ].filter(l => l.quem);
-            let y = base + 80;
-            for (const l of linhas) {
-                caixa(60, y, W - 120, 110, 18, 'rgba(255,255,255,0.07)');
-                g.fillStyle = l.cor; g.fillRect(60, y + 18, 6, 74);
-                texto(l.titulo, 95, y + 44, { peso: 600, tam: 22, cor: l.cor, alinha: 'left' });
-                texto(l.quem, 95, y + 86, { peso: 800, tam: 34, alinha: 'left', max: 520 });
-                texto(l.quanto, W - 95, y + 74, { peso: 400, tam: 26, cor: 'rgba(255,255,255,0.8)', alinha: 'right', max: 360 });
-                y += 126;
+                texto(l.j.nome, l.x, l.y, { tam: l.tam, max: l.max });
+                texto(linhaJogador(l.j), l.x, l.y + 30, { peso: 400, tam: 20, cor: '#e8e2f5', max: l.max + 40 });
             }
 
-            // Rodapé
-            const n = d.numeros, partes = [];
-            if (n.guerras) partes.push(`${n.guerras} guerras`);
-            if (n.vitorias != null && n.guerras) partes.push(`${n.vitorias} vitórias`);
-            if (n.taxaTriplas != null) partes.push(`${n.taxaTriplas}% de 3★`);
-            if (partes.length) texto(partes.join('  ·  '), W / 2, H - 82, { peso: 600, tam: 28, cor: 'rgba(255,255,255,0.85)' });
-            texto('clashcitybr.github.io', W / 2, H - 38, { peso: 400, tam: 24, cor: 'rgba(255,255,255,0.5)' });
+            // As três faixas: Mais 3 estrelas, Muralha, Melhor sequência
+            const faixas = [
+                { centro: 866, cor: '#fbc531', titulo: 'MAIS 3 ESTRELAS', quem: d.triplas[0]?.nome,
+                    quanto: d.triplas[0] && `${d.triplas[0].triplas} ataques com 3★` },
+                { centro: 964, cor: '#8fd3ff', titulo: 'MURALHA DO MÊS', quem: d.muralha?.nome,
+                    quanto: d.muralha && `segurou ${d.muralha.seguradas} ${d.muralha.seguradas === 1 ? 'ataque' : 'ataques'}` },
+                { centro: 1062, cor: '#fbc531', titulo: 'MELHOR SEQUÊNCIA', quem: d.sequencia?.nome,
+                    quanto: d.sequencia && `${d.sequencia.seguidos} seguidos com 3★` }
+            ];
+            for (const f of faixas) {
+                texto(f.titulo, 262, f.centro - 10, { peso: 600, tam: 19, cor: f.cor, alinha: 'left', max: 300 });
+                texto(f.quem ? String(f.quem).toUpperCase() : '—', 262, f.centro + 26, { tam: 31, alinha: 'left', max: 400 });
+                if (f.quanto) texto(f.quanto, 950, f.centro + 9, { peso: 400, tam: 23, cor: '#f1eefa', alinha: 'right', max: 290 });
+            }
 
-            return new Promise(res => c.toBlob(res, 'image/png'));
+            // Números do mês (a arte já tem os ícones de espadas, troféu e estrela)
+            const n = d.numeros;
+            const numeros = [
+                n.guerras ? `${n.guerras} ${n.guerras === 1 ? 'GUERRA' : 'GUERRAS'}` : '—',
+                n.vitorias != null && n.guerras ? `${n.vitorias} ${n.vitorias === 1 ? 'VITÓRIA' : 'VITÓRIAS'}` : '—',
+                n.taxaTriplas != null ? `${n.taxaTriplas}% DE 3★` : '—'
+            ];
+            [220, 500, 780].forEach((x, i) => texto(numeros[i], x, 1173, { peso: 700, tam: 23, alinha: 'left', max: 170 }));
+
+            return new Promise(res => c.toBlob(res, 'image/jpeg', 0.92));
         }
 
-        const nomeArquivo = d => `retrospectiva-${String(d.mes).replace(/[^0-9-]/g, '')}.png`;
+        const nomeArquivo = d => `retrospectiva-${String(d.mes).replace(/[^0-9-]/g, '')}.jpg`;
 
         async function comBotao(id, acao) {
             const b = document.getElementById(id);
@@ -417,7 +410,7 @@
         function compartilhar() {
             comBotao('btnCompartilhar', async () => {
                 const blob = await gerarImagem(atual);
-                const arquivo = new File([blob], nomeArquivo(atual), { type: 'image/png' });
+                const arquivo = new File([blob], nomeArquivo(atual), { type: 'image/jpeg' });
                 await navigator.share({
                     files: [arquivo],
                     title: `Retrospectiva de ${nomeMes(atual.mes)}`,
