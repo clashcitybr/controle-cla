@@ -6,13 +6,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="shortcut icon" href="img/Perfil_COC-removebg-preview.png" type="image/x-icon">
     <title>Clash City BR - Retrospectiva do mês</title>
-    <meta name="description" content="Pódio do ranking e Muralha do mês no Clash City BR.">
+    <meta name="description" content="Pódio, quem mais fez 3 estrelas, a Muralha e a melhor sequência do mês no Clash City BR.">
     <!-- Prévia do link (WhatsApp, Instagram, etc.) -->
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Clash City BR">
     <meta property="og:locale" content="pt_BR">
     <meta property="og:title" content="Retrospectiva do mês · Clash City BR">
-    <meta property="og:description" content="O pódio do ranking e a Muralha do mês.">
+    <meta property="og:description" content="Pódio, quem mais fez 3 estrelas, a Muralha e a melhor sequência do mês.">
     <meta property="og:url" content="https://clashcitybr.github.io/controle-cla/retrospectiva.html">
     <meta property="og:image" content="https://clashcitybr.github.io/controle-cla/img/retrospectiva-og.jpg">
     <meta property="og:image:width" content="1200">
@@ -94,7 +94,7 @@
         /* ---- Destaques ---- */
         .destaques {
             display: grid;
-            grid-template-columns: 1fr;
+            grid-template-columns: repeat(3, 1fr);
             gap: 12px;
             margin-top: 16px;
         }
@@ -176,6 +176,7 @@
         .retro-aviso { text-align: center; color: var(--texto-suave); padding: 50px 10px; }
 
         @media (max-width: 640px) {
+            .destaques { grid-template-columns: 1fr; }
             .podio { padding: 20px 8px 0; gap: 6px; }
             .degrau .nome { font-size: 0.85rem; }
             .degrau-1 .nome { font-size: 0.98rem; }
@@ -284,7 +285,7 @@
                 </div>` : '<div></div>';
             const podio = `<div class="podio">${degrau(p[1], 2)}${degrau(p[0], 1)}${degrau(p[2], 3)}</div>`;
 
-            const m = d.muralha;
+            const t = d.triplas, m = d.muralha, s = d.sequencia;
             const cartao = (cor, icone, titulo, quem, quanto, outros = '') => `
                 <div class="destaque${quem ? '' : ' vazio'}" style="--cor-destaque:${cor}">
                     <h3>${ic(icone)} ${titulo}</h3>
@@ -293,8 +294,13 @@
                     ${outros}
                 </div>`;
             const destaques = `<div class="destaques">
+                ${cartao('#f9d246', 'estrela', 'Mais 3 estrelas', t[0]?.nome,
+                    t[0] && `${plural(t[0].triplas, 'ataque', 'ataques')} com 3★ (${t[0].taxa}%)`,
+                    t.length > 1 ? `<div class="outros">${t.slice(1).map((j, i) => `${i + 2}º ${esc(j.nome)} · ${j.triplas}`).join('<br>')}</div>` : '')}
                 ${cartao('#60a5fa', 'escudo', 'Muralha do mês', m?.nome,
                     m && `segurou ${plural(m.seguradas, 'ataque', 'ataques')}${m.perfeitas ? ` · ${m.perfeitas} sem tomar estrela` : ''}`)}
+                ${cartao('#f97316', 'fogo', 'Melhor sequência', s?.nome,
+                    s && `${s.seguidos} ataques seguidos com 3★${s.empatados ? ` (empatado com mais ${s.empatados})` : ''}`)}
             </div>`;
 
             const n = d.numeros, partes = [];
@@ -330,7 +336,7 @@
         }
 
         // ============================================================
-        // IMAGEM PARA WHATSAPP / INSTAGRAM (1086x1253)
+        // IMAGEM PARA WHATSAPP / INSTAGRAM (1086x1448)
         // Fundo: arte do clã sem os textos (img/retrospectiva-fundo.jpg).
         // Os dados do mês são escritos por cima, aqui no aparelho.
         // As posições abaixo batem com os espaços vazios da arte.
@@ -340,7 +346,7 @@
             const fundo = new Image();
             fundo.src = 'img/retrospectiva-fundo.jpg';
             await fundo.decode();
-            const W = fundo.naturalWidth, H = fundo.naturalHeight;   // 1086 x 1253
+            const W = fundo.naturalWidth, H = fundo.naturalHeight;   // 1086 x 1448
             const c = document.createElement('canvas');
             c.width = W; c.height = H;
             const g = c.getContext('2d');
@@ -381,13 +387,19 @@
                 texto(linhaJogador(l.j), l.x, l.y + 30, { peso: 400, tam: 20, cor: '#e8e2f5', max: l.max + 40 });
             }
 
-            // Muralha do mês (a faixa azul, em destaque)
-            const m = d.muralha, cm = 865;
-            texto('MURALHA DO MÊS', 262, cm - 14, { peso: 600, tam: 21, cor: '#8fd3ff', alinha: 'left', max: 330 });
-            texto(m ? String(m.nome).toUpperCase() : '—', 262, cm + 26, { tam: 36, alinha: 'left', max: 400 });
-            if (m) {
-                texto(`segurou ${m.seguradas} ${m.seguradas === 1 ? 'ataque' : 'ataques'}`, 950, cm + (m.perfeitas ? 0 : 9), { peso: 700, tam: 25, alinha: 'right', max: 290 });
-                if (m.perfeitas) texto(`${m.perfeitas} sem tomar estrela`, 950, cm + 28, { peso: 400, tam: 19, cor: '#cfe6ff', alinha: 'right', max: 290 });
+            // As três faixas: Mais 3 estrelas, Muralha, Melhor sequência
+            const faixas = [
+                { centro: 866, cor: '#fbc531', titulo: 'MAIS 3 ESTRELAS', quem: d.triplas[0]?.nome,
+                    quanto: d.triplas[0] && `${d.triplas[0].triplas} ataques com 3★` },
+                { centro: 964, cor: '#8fd3ff', titulo: 'MURALHA DO MÊS', quem: d.muralha?.nome,
+                    quanto: d.muralha && `segurou ${d.muralha.seguradas} ${d.muralha.seguradas === 1 ? 'ataque' : 'ataques'}` },
+                { centro: 1062, cor: '#fbc531', titulo: 'MELHOR SEQUÊNCIA', quem: d.sequencia?.nome,
+                    quanto: d.sequencia && `${d.sequencia.seguidos} seguidos com 3★` }
+            ];
+            for (const f of faixas) {
+                texto(f.titulo, 262, f.centro - 10, { peso: 600, tam: 19, cor: f.cor, alinha: 'left', max: 300 });
+                texto(f.quem ? String(f.quem).toUpperCase() : '—', 262, f.centro + 26, { tam: 31, alinha: 'left', max: 400 });
+                if (f.quanto) texto(f.quanto, 950, f.centro + 9, { peso: 400, tam: 23, cor: '#f1eefa', alinha: 'right', max: 290 });
             }
 
             // Números do mês (a arte já tem os ícones de espadas, troféu e estrela)
@@ -397,7 +409,7 @@
                 n.vitorias != null && n.guerras ? `${n.vitorias} ${n.vitorias === 1 ? 'VITÓRIA' : 'VITÓRIAS'}` : '—',
                 n.taxaTriplas != null ? `${n.taxaTriplas}% DE 3★` : '—'
             ];
-            [220, 500, 780].forEach((x, i) => texto(numeros[i], x, 978, { peso: 700, tam: 23, alinha: 'left', max: 170 }));
+            [220, 500, 780].forEach((x, i) => texto(numeros[i], x, 1173, { peso: 700, tam: 23, alinha: 'left', max: 170 }));
 
             return new Promise(res => c.toBlob(res, 'image/jpeg', 0.92));
         }
