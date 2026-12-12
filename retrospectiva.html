@@ -163,6 +163,16 @@
         .acoes-retro button.sec { background: transparent; color: var(--dark); }
         .acoes-retro button:disabled { opacity: 0.5; cursor: wait; }
 
+        .card-retro {
+            display: block;
+            width: 100%;
+            max-width: 560px;
+            height: auto;
+            margin: 0 auto;
+            border-radius: 18px;
+            box-shadow: var(--sombra-lg);
+        }
+
         .retro-aviso { text-align: center; color: var(--texto-suave); padding: 50px 10px; }
 
         @media (max-width: 640px) {
@@ -210,6 +220,7 @@
         const MESES = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
             'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
         let atual = null;   // retrospectiva na tela
+        let imagemPronta = null;   // card já montado (reaproveitado no baixar/compartilhar)
 
         function esc(txt) {
             return String(txt ?? '').replace(/[&<>"']/g, c => (
@@ -305,7 +316,23 @@
                 <button type="button" id="btnBaixar" class="${podeCompartilhar ? 'sec' : ''}" onclick="baixar()">${ic('salvar')} Baixar imagem</button>
             </div>`;
 
-            document.getElementById('conteudo').innerHTML = podio + destaques + numeros + acoes;
+            const box = document.getElementById('conteudo');
+            const versaoTexto = podio + destaques + numeros + acoes;
+            box.innerHTML = '<p class="retro-aviso">Montando a retrospectiva...</p>';
+
+            // A página mostra o card com a arte do clã; se não der para
+            // montar a imagem (aparelho antigo, arte não carregou), mostra a versão em texto.
+            imagemPronta = null;
+            gerarImagem(d).then(blob => {
+                if (atual !== d) return;               // trocou de mês no meio
+                imagemPronta = blob;
+                const url = URL.createObjectURL(blob);
+                const alt = `Retrospectiva de ${nomeMes(d.mes)}: 1º ${d.podio[0]?.nome || ''}, 2º ${d.podio[1]?.nome || ''}, 3º ${d.podio[2]?.nome || ''}`;
+                box.innerHTML = `<img class="card-retro" src="${url}" alt="${esc(alt)}">` + acoes;
+            }).catch(e => {
+                console.error('Card da retrospectiva:', e);
+                if (atual === d) box.innerHTML = versaoTexto;
+            });
         }
 
         // ============================================================
@@ -398,7 +425,7 @@
 
         function baixar() {
             comBotao('btnBaixar', async () => {
-                const blob = await gerarImagem(atual);
+                const blob = imagemPronta || await gerarImagem(atual);
                 const a = document.createElement('a');
                 a.href = URL.createObjectURL(blob);
                 a.download = nomeArquivo(atual);
@@ -409,7 +436,7 @@
 
         function compartilhar() {
             comBotao('btnCompartilhar', async () => {
-                const blob = await gerarImagem(atual);
+                const blob = imagemPronta || await gerarImagem(atual);
                 const arquivo = new File([blob], nomeArquivo(atual), { type: 'image/jpeg' });
                 await navigator.share({
                     files: [arquivo],
